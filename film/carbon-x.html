@@ -12,7 +12,14 @@
  video{width:100%;height:auto;display:block;border-radius:10px;background:#000}
  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
  ol{color:var(--muted);font-size:13px;margin:18px 0 0 22px}
-</style></head><body>
+</style><link rel="stylesheet" href="../nav.css">
+</head><body>
+<nav class="nav" aria-label="Site">
+ <a href="../">Home</a>
+ <a href="../projects.html">Projects</a>
+ <a class="here" href="./">Films</a>
+ <a href="../clara.html">Clara</a>
+</nav>
 <h1>Carbon-X explained: an AI model that reads DNA</h1>
 <p>An 8-minute film on Carbon-X (Hugging Face Bio, Apache 2.0), installed and run locally on the working station with llama.cpp. English, 1080p. Built by hand with the same film tool, not by Clara. No patient data in it: the numbers come from the authors' release blog and model card, plus a small own test on public ClinVar variants. Carbon-X is not clinically validated.</p>
 <video controls playsinline preload="metadata" src="carbon_x_explained.mp4"></video>

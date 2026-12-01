@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Clara Working Station: Clara</title>
+<meta name="description" content="Everything about Clara, the local agent of the working station: how a request runs, the system, the skills, what she built on her own, how to rebuild it, the data rules, the code and the films.">
+<link rel="stylesheet" href="site.css">
+</head><body class="wide">
+<nav class="nav" aria-label="Site">
+ <a href="index.html">Home</a>
+ <a href="projects.html">Projects</a>
+ <a href="film/">Films</a>
+ <a class="here" aria-current="page" href="clara.html">Clara</a>
+</nav>
+<h1>Clara</h1>
+<div class="sub">Clara Working Station</div>
+<p class="lead">Clara is the agent of this working station: a local agent with a sandbox, a job queue and a shared wiki,
+working with Clé, the model on the hospital model hub. Everything about her is collected here.</p>
+
+<h2>How Clara works</h2>
+<div class="cards">
+ <a class="k" href="workflow.html"><div class="t">How it works</div><div class="d">One request from prompt to QC page in seven steps, why the work runs on a local workstation, and which part touches patient data.</div></a>
+ <a class="k" href="system.html"><div class="t">The system</div><div class="d">How one model request is routed, how the job queue accepts work by counting facts, and the wiki all agents share.</div></a>
+ <a class="k" href="clara-alone.html"><div class="t">Clara on her own</div><div class="d">A U-Net written and cross-validated from one task file, and three silent failures that had to be fixed first.</div></a>
+</div>
+
+<h2>Skills</h2>
+<div class="cards">
+ <a class="k" href="skills.html"><div class="t">Skills: the charts</div><div class="d">Every skill Clara and the setup sessions can load, as clickable charts: who sees which, and how large each one is.</div></a>
+ <a class="k" href="skills-overview.html"><div class="t">All skills, one by one</div><div class="d">Each of the 39 skills with what it does, when it loads, what a review of its text found and what was repaired.</div></a>
+</div>
+
+<h2>Build it, and its limits</h2>
+<div class="cards">
+ <a class="k" href="setup.html"><div class="t">Rebuild it</div><div class="d">The workstation layer by layer, with versions: what it takes to set up the same system.</div></a>
+ <a class="k" href="limits.html"><div class="t">Limits and data rules</div><div class="d">What the numbers do not show, and which data may leave the machine.</div></a>
+</div>
+
+<h2>Code</h2>
+<div class="cards">
+ <a class="k" href="https://github.com/mendeltem/clara_working_station/tree/main/clara-agent"><div class="t ext">clara-agent</div><div class="d">The agent itself: a terminal tool and a phone app over WLAN, driven by a local model server, with a kernel-enforced sandbox.</div></a>
+ <a class="k" href="https://github.com/mendeltem/clara_working_station/tree/main/clara-system"><div class="t ext">clara-system</div><div class="d">The self-written parts around the agent: the relay that decides where a request goes, the Telegram bridge, the job starter and the session reader.</div></a>
+</div>
+
+<h2>Films about Clara</h2>
+<a class="fv" href="film/clara-november.html">
+ <span class="fi"><img src="film/thumbs/clara_working_station_november.jpg" alt="Still from the November film" loading="lazy"><span class="du">23:16</span></span>
+ <span class="fb"><span class="fl">November 2026 · 4 parts</span><span class="ft">The updated working station</span>
+ <span class="fd">One Clara for phone and terminal, small staged work sessions, two safety doors, nightly tests. 25 clickable chapters.</span></span>
+</a>
+<div class="fs fs4">
+ <a href="film/skills-one-by-one.html"><span class="fi"><img src="film/thumbs/skills_one_by_one.jpg" alt="" loading="lazy"><span class="du">15:06</span></span><span class="fn">The 39 skills, one by one</span></a>
+ <a href="film/smuggling-test.html"><span class="fi"><img src="film/thumbs/smuggling_test.jpg" alt="" loading="lazy"><span class="du">5:04</span></span><span class="fn">The smuggling test</span></a>
+ <a href="film/clara-agent.html"><span class="fi"><img src="film/thumbs/clara_agent_harness.jpg" alt="" loading="lazy"><span class="du">3:13</span></span><span class="fn">The harness</span></a>
+ <a href="film/film-machine-v3.html"><span class="fi"><img src="film/thumbs/film_machine_v3.jpg" alt="" loading="lazy"><span class="du">3:45</span></span><span class="fn">The film machine</span></a>
+</div>
+<a class="fa" href="film/">All films and the archive →</a>
+
+<p class="f"><b>What is not here.</b> Patient data and results on in-house cohorts stay on the machine. Only work on public datasets is published; the rules are on the page <a class="gh" href="limits.html">Limits and data rules</a>.<br><br>
+<a class="gh" href="https://github.com/mendeltem/clara_working_station">Source</a>
+</p>
+</body></html>

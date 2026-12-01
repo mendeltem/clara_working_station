@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Clara Working Station: projects</title>
+<meta name="description" content="All public projects of the working station: trainers, quality-control pages, a segmentation package and results, all on public data or public tools.">
+<link rel="stylesheet" href="site.css">
+</head><body class="wide">
+<nav class="nav" aria-label="Site">
+ <a href="index.html">Home</a>
+ <a class="here" aria-current="page" href="projects.html">Projects</a>
+ <a href="film/">Films</a>
+ <a href="clara.html">Clara</a>
+</nav>
+<h1>Projects</h1>
+<div class="sub">Clara Working Station</div>
+<p class="lead">Every public project, one card each. All of them use public data (WMH Segmentation Challenge,
+VALDO 2021, the MNI152 template) or run without any data in your browser. Projects on in-house patient cohorts are not
+listed; the reason is on <a class="gh" href="limits.html">Limits and data rules</a>.
+Links marked ↗ open another site.</p>
+
+<h2>Results on this site</h2>
+<div class="cards">
+ <div class="pj">
+  <span class="tg">Result · WMH Challenge</span>
+  <h3><a href="wmh.html">White matter hyperintensities</a></h3>
+  <p>Ten segmentation methods compared on 20 public WMH Challenge test cases: Dice against lesion volume, and what the measurements taught about masks, bias correction and evaluation.</p>
+  <div class="ln"><a href="wmh.html">Results page</a><a href="clara-alone.html">Clara's own U-Net</a></div>
+  <div class="st">Own measurements, not leaderboard placements · 20 of 110 test cases</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Result · VALDO 2021</span>
+  <h3><a href="microbleeds.html">Cerebral microbleeds</a></h3>
+  <p>A two-stage microbleed detector on the public VALDO scans: one U-Net per site, one shared classifier, and the limit under 2 mm.</p>
+  <div class="ln"><a href="microbleeds.html">Results page</a><a class="ext" href="https://mendeltem.github.io/valdo-cmb-qc/">QC page</a></div>
+  <div class="st">57 scans, 139 reference microbleeds · no number from hospital cohorts</div>
+ </div>
+</div>
+
+<h2>Trainers</h2>
+<div class="cards">
+ <div class="pj">
+  <span class="tg">Trainer · anatomy</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/mrt-atlas-trainer/">MRI Atlas Trainer</a></h3>
+  <p>Explore real MRI slices of the MNI152 template with the AAL atlas and test yourself in a quiz at three levels. English and German, runs offline in the browser.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/mrt-atlas-trainer/">Open the trainer</a><a class="ext" href="https://github.com/mendeltem/mrt-atlas-trainer">Repo</a></div>
+  <div class="st">Live · 46 lecture films and a tutorial film inside · last change 1 Dec 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Trainer · WMH Challenge</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/wmh_trainer/">WMH Rater Trainer</a></h3>
+  <p>Paint white matter hyperintensities on FLAIR slices of the 110 public WMH Challenge test scans, then get your Dice against the expert and against BIANCA.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/wmh_trainer/">Open the trainer</a><a class="ext" href="https://github.com/mendeltem/wmh_trainer">Repo</a></div>
+  <div class="st">Live · for teaching only, not a medical device · last change 24 Nov 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Trainer · VALDO 2021</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/cmb_detection_trainer/">CMB Detection Trainer</a></h3>
+  <p>Click cerebral microbleeds on T2* MRI of 57 public VALDO 2021 scans (19 without any) and get precision, recall and F1 against the expert and against a 3D U-Net.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/cmb_detection_trainer/">Open the trainer</a><a class="ext" href="https://github.com/mendeltem/cmb_detection_trainer">Repo</a></div>
+  <div class="st">Live · for teaching only, not a medical device · last change 24 Nov 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Trainer · no data</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/Prompt_trainer/">Prompt Trainer</a></h3>
+  <p>Practise writing clear prompts: a quiz with new questions every run, a writing mode with quick checks, and six short lessons.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/Prompt_trainer/">Open the trainer</a><a class="ext" href="https://github.com/mendeltem/Prompt_trainer">Repo</a></div>
+  <div class="st">Live · runs in the browser, no account, no tracking · last change 22 Nov 2026</div>
+ </div>
+</div>
+
+<h2>Quality-control pages and tools</h2>
+<div class="cards">
+ <div class="pj">
+  <span class="tg">QC page · VALDO 2021 Task 2</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/valdo-cmb-qc/">VALDO microbleed QC</a></h3>
+  <p>Quality control of the two-stage microbleed detector on the 57 cross-validation cases: findings check, slice viewer, the pipeline step by step and an animated 3D walk-through.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/valdo-cmb-qc/">Open the QC page</a><a class="ext" href="https://github.com/mendeltem/valdo-cmb-qc">Repo</a><a href="microbleeds.html">Results</a></div>
+  <div class="st">Live · research and teaching only · last change 24 Nov 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">QC page · VALDO 2021 Task 1</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/valdo-pvs-qc/">VALDO perivascular-space QC</a></h3>
+  <p>Enlarged perivascular spaces on 12 public cases (T1, T2, FLAIR): the detection chain by verdict, leave-one-case-out, and the chain against its parts.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/valdo-pvs-qc/">Open the QC page</a><a class="ext" href="https://github.com/mendeltem/valdo-pvs-qc">Repo</a></div>
+  <div class="st">Live · research and teaching only · last change 8 Oct 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Package · WMH Challenge</span>
+  <h3><a class="ext" href="https://github.com/mendeltem/wmhseg">wmhseg</a></h3>
+  <p>WMH segmentation on brain-extracted, bias-corrected FLAIR in one command: a 2D U-Net with bottleneck attention, weights included. The QC page shows reference, BIANCA and wmhseg on the public test cases.</p>
+  <div class="ln"><a class="ext" href="https://github.com/mendeltem/wmhseg">Repo and install</a><a class="ext" href="https://mendeltem.github.io/wmhseg/">QC page (German)</a></div>
+  <div class="st">Installable with pip · last change 18 Sep 2026</div>
+ </div>
+ <div class="pj">
+  <span class="tg">Tool · no data</span>
+  <h3><a class="ext" href="https://mendeltem.github.io/camera-eye-tracker/">Camera Eye Tracker</a></h3>
+  <p>Eye tracking in the browser with the normal front camera: three figures light up only while you look at them. About 2 to 3 cm error on a phone.</p>
+  <div class="ln"><a class="ext" href="https://mendeltem.github.io/camera-eye-tracker/">Open it</a><a class="ext" href="https://github.com/mendeltem/camera-eye-tracker">Repo</a></div>
+  <div class="st">Live · the camera picture never leaves the device · last change 21 Oct 2026</div>
+ </div>
+</div>
+
+<p class="f"><b>What is not here.</b> Patient data and results on in-house cohorts stay on the machine; see
+<a class="gh" href="limits.html">Limits and data rules</a>. The films about these projects are under <a class="gh" href="film/">Films</a>,
+everything about the agent itself under <a class="gh" href="clara.html">Clara</a>.<br><br>
+<a class="gh" href="https://github.com/mendeltem/clara_working_station">Source</a>
+</p>
+</body></html>

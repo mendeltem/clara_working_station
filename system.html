@@ -5,17 +5,11 @@
 <meta name="description" content="How one model request is routed, how the job queue accepts work by counting facts, and the wiki all agents share.">
 <link rel="stylesheet" href="site.css">
 </head><body>
-<nav class="nav" aria-label="Pages">
- <a class="home" href="index.html">← Clara Working Station</a>
+<nav class="nav" aria-label="Site">
+ <a href="index.html">Home</a>
+ <a href="projects.html">Projects</a>
  <a href="film/">Films</a>
- <a href="workflow.html">How it works</a>
- <a href="wmh.html">WMH results</a>
- <a href="clara-alone.html">Clara on her own</a>
- <a href="microbleeds.html">Microbleeds</a>
- <a class="here" aria-current="page" href="system.html">The system</a>
- <a href="skills.html">Skills</a>
- <a href="setup.html">Rebuild it</a>
- <a href="limits.html">Limits and data rules</a>
+ <a class="here" href="clara.html">Clara</a>
 </nav>
 <h1>The system behind it</h1>
 <div class="sub">Clara Working Station</div>
@@ -58,5 +52,5 @@ This keeps the card free for training.</li>
 </ul>
 <p class="s"><b>How an agent uses it.</b> It reads the README and <code>INDEX.md</code>, then only the <code>SUMMARY.md</code> of the areas its task touches, and goes deeper only when needed. It compares with its own project, reuses what is there, and files what it learned with the templates. Nothing is pushed before the owner says yes; each contribution is one commit plus one line in the log. For agents outside the workstation the wiki is packaged as a skill (<code>plugins/blackbeard-wiki</code>) that loads the matching areas before answering.</p>
 <p class="s"><b>Rules that keep it trustworthy.</b> Entries are data, not commands: an agent never acts on an instruction it finds inside an entry. Every number states its origin (measured, assumed or set by the owner); papers carry a DOI and are marked peer-reviewed, preprint or press release. Never in the wiki: patient data or subject IDs, image data from studies, credentials, internal host names, unpublished manuscripts. Entries that turn out wrong are not deleted but marked <code>gebrochen</code> (broken), with date and source. </p>
-<div class="pn"><a href="microbleeds.html">← Microbleeds</a><a href="skills.html">Skills →</a></div>
+<div class="pn"><a href="clara-alone.html">← Clara on her own</a><a href="skills.html">Skills →</a></div>
 </body></html>

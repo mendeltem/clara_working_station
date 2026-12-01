@@ -13,9 +13,6 @@
       font-size:15px;line-height:1.55;padding:40px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left));
       max-width:1080px;margin:0 auto}
  a{color:inherit;text-decoration:none}
- .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
- .home{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent2)}
- .home:hover{text-decoration:underline}
  h1{font-size:30px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
  h1 .a{color:var(--accent)}
  .sub{color:var(--muted);font-size:14px;margin:8px 0 28px;max-width:62ch}
@@ -48,21 +45,27 @@
  .arch .thumb img{filter:saturate(.55) brightness(.8)}
  .arch .card:hover .thumb img{filter:none}
  .arch .t{font-size:14.5px}
+ .out{border-style:dashed}.out .body{padding:18px 18px 20px}
  .why{font-size:12px;color:var(--muted);font-style:italic}
  .foot{color:var(--muted);font-size:12.5px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px}
  .foot a{color:var(--accent2)}.foot a:hover{text-decoration:underline}
  @media (max-width:720px){.feat{grid-template-columns:1fr}.feat .thumb{border-right:0;border-bottom:1px solid var(--line)}
    .feat .body{padding:16px}.feat .t{font-size:19px}h1{font-size:25px}}
  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="../nav.css">
+</head><body>
 
-<div class="top">
- <h1>Clara <span class="a">Working Station</span> · films</h1>
- <a class="home" href="../">← working station home</a>
-</div>
-<p class="sub">Narrated films about the working station: how it works, how it is tested, what it made.
-English, 1080p. Newest first; older versions are kept in the archive below.</p>
+<nav class="nav" aria-label="Site">
+ <a href="../">Home</a>
+ <a href="../projects.html">Projects</a>
+ <a class="here" aria-current="page" href="./">Films</a>
+ <a href="../clara.html">Clara</a>
+</nav>
+<h1>Clara <span class="a">Working Station</span> · films</h1>
+<p class="sub">Narrated films made on the working station, in English. About Clara and the station first,
+then explainers on other topics, the lecture films of the MRI Atlas Trainer, and older versions in the archive.</p>
 
+<h2>About Clara and the station <span>5</span></h2>
 <a class="card feat" href="clara-november.html">
  <span class="thumb"><img src="thumbs/clara_working_station_november.jpg" alt="Still from the November film: the deep test went from 16 of 24 to 18 of 24 passed" loading="eager"><span class="dur">23:16</span><span class="play"><i></i></span></span>
  <span class="body">
@@ -72,9 +75,7 @@ English, 1080p. Newest first; older versions are kept in the archive below.</p>
   <ul><li>one Clara for phone and terminal</li><li>small staged work sessions</li><li>two safety doors for data</li><li>how Clara is tested every night</li></ul>
  </span>
 </a>
-
-<h2>Current films <span>7</span></h2>
-<div class="grid">
+<div class="grid" style="margin-top:16px">
  <a class="card" href="skills-one-by-one.html">
   <span class="thumb"><img src="thumbs/skills_one_by_one.jpg" alt="" decoding="async"><span class="dur">15:06</span><span class="play"><i></i></span></span>
   <span class="body"><span class="t">The 39 skills, one by one</span><span class="d">What a skill is, what each of the 39 skills does in 7 topics, and what the review and the repair of 20 skills found.</span></span>
@@ -83,21 +84,32 @@ English, 1080p. Newest first; older versions are kept in the archive below.</p>
   <span class="thumb"><img src="thumbs/smuggling_test.jpg" alt="" decoding="async"><span class="dur">5:04</span><span class="play"><i></i></span></span>
   <span class="body"><span class="t">The smuggling test</span><span class="d">The nightly test that checks patient data cannot leave the working station: two doors, 13 routing cases, 45 searches.</span></span>
  </a>
- <a class="card" href="carbon-x.html">
-  <span class="thumb"><img src="thumbs/carbon_x_explained.jpg" alt="" decoding="async"><span class="dur">7:55</span><span class="play"><i></i></span></span>
-  <span class="body"><span class="t">Carbon-X explained</span><span class="d">An open 14B model that reads DNA and English: what it can do, a small own test on public ClinVar variants, and how it runs locally.</span></span>
+ <a class="card" href="clara-agent.html">
+  <span class="thumb"><img src="thumbs/clara_agent_harness.jpg" alt="" decoding="async"><span class="dur">3:13</span><span class="play"><i></i></span></span>
+  <span class="body"><span class="t">Clara agent: the harness</span><span class="d">One turn, what the kernel enforces, what is proven.</span></span>
  </a>
  <a class="card" href="film-machine-v3.html">
   <span class="thumb"><img src="thumbs/film_machine_v3.jpg" alt="" decoding="async"><span class="dur">3:45</span><span class="play"><i></i></span></span>
   <span class="body"><span class="t">The film machine, with a voice</span><span class="d">How the video pipeline works: two players, six steps, a voice with emotions, and what still needs a person.</span></span>
  </a>
- <a class="card" href="clara-agent.html">
-  <span class="thumb"><img src="thumbs/clara_agent_harness.jpg" alt="" decoding="async"><span class="dur">3:13</span><span class="play"><i></i></span></span>
-  <span class="body"><span class="t">Clara agent: the harness</span><span class="d">One turn, what the kernel enforces, what is proven.</span></span>
+</div>
+
+<h2>Explainers <span>2</span></h2>
+<div class="grid">
+ <a class="card" href="carbon-x.html">
+  <span class="thumb"><img src="thumbs/carbon_x_explained.jpg" alt="" decoding="async"><span class="dur">7:55</span><span class="play"><i></i></span></span>
+  <span class="body"><span class="t">Carbon-X explained</span><span class="d">An open 14B model that reads DNA and English: what it can do, a small own test on public ClinVar variants, and how it runs locally.</span></span>
  </a>
  <a class="card" href="long-context.html">
   <span class="thumb"><img src="thumbs/long_context_explained.jpg" alt="" decoding="async"><span class="dur">3:15</span><span class="play"><i></i></span></span>
   <span class="body"><span class="t">You don't need long context</span><span class="d">A paper explained (Belcak et al., NVIDIA, 2026): compaction and selective reading instead of long context.</span></span>
+ </a>
+</div>
+
+<h2>Lecture films elsewhere <span>1 link</span></h2>
+<div class="grid">
+ <a class="card out" href="https://mendeltem.github.io/mrt-atlas-trainer/">
+  <span class="body"><span class="tag">Opens the MRI Atlas Trainer ↗</span><span class="t">Lecture films in the MRI Atlas Trainer</span><span class="d">46 short narrated lecture films on brain regions and a tutorial film, played inside the trainer next to the atlas they explain.</span></span>
  </a>
 </div>
 
@@ -129,5 +141,5 @@ English, 1080p. Newest first; older versions are kept in the archive below.</p>
  </a>
 </div>
 
-<p class="foot">Made on the working station by Clara with Clé. <a href="../">Working station home</a> · <a href="https://github.com/mendeltem/clara_working_station">Source on GitHub</a></p>
+<p class="foot">Made on the working station by Clara with Clé. <a href="../">Working station home</a> · <a href="../clara.html">Clara</a> · <a href="../projects.html">Projects</a> · <a href="https://github.com/mendeltem/clara_working_station">Source on GitHub</a></p>
 </body></html>

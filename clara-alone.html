@@ -5,17 +5,11 @@
 <meta name="description" content="A U-Net written and cross-validated from one task file, and three silent failures that had to be fixed first.">
 <link rel="stylesheet" href="site.css">
 </head><body>
-<nav class="nav" aria-label="Pages">
- <a class="home" href="index.html">← Clara Working Station</a>
+<nav class="nav" aria-label="Site">
+ <a href="index.html">Home</a>
+ <a href="projects.html">Projects</a>
  <a href="film/">Films</a>
- <a href="workflow.html">How it works</a>
- <a href="wmh.html">WMH results</a>
- <a class="here" aria-current="page" href="clara-alone.html">Clara on her own</a>
- <a href="microbleeds.html">Microbleeds</a>
- <a href="system.html">The system</a>
- <a href="skills.html">Skills</a>
- <a href="setup.html">Rebuild it</a>
- <a href="limits.html">Limits and data rules</a>
+ <a class="here" href="clara.html">Clara</a>
 </nav>
 <h1>Clara on her own</h1>
 <div class="sub">Clara Working Station</div>
@@ -38,5 +32,5 @@
 <li><b>FreeSurfer was invisible to the agent while the self-test said green.</b> The agent starts through <code>sg</code>, which is setgid, and the dynamic linker drops all <code>LD_*</code> variables for setgid programs. <code>recon-all</code>, <code>mri_convert</code>, <code>samseg</code> and <code>mri_synthseg</code> died on a missing library although they were on <code>PATH</code>; the self-test ran without <code>sg</code> and passed. Fixed by setting the variable again after the setgid boundary.</li>
 </ol>
 <p class="s">The pattern: <b>a component fails in a way that looks like success.</b> A check that cannot judge must say so, never fall back to the harmless answer.</p>
-<div class="pn"><a href="wmh.html">← WMH results</a><a href="microbleeds.html">Microbleeds →</a></div>
+<div class="pn"><a href="workflow.html">← How it works</a><a href="system.html">The system →</a></div>
 </body></html>
