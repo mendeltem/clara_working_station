@@ -37,5 +37,6 @@
  "dataset-handover": "Prepares an MRI data set for a collaborator: one folder per case, clear file names, file list, README, QC page.",
  "explainer-video": "Builds an animated, narrated explanation video from the real data of a task.",
  "qc-page-building": "Builds quality-control pages for MRI data with the house rules: overlay switch, methods box with software versions, hover explanations.",
- "usage-feedback": "Gives the researcher feedback on how they work with the setup assistant, from counts over their own sessions."
+ "usage-feedback": "Gives the researcher feedback on how they work with the setup assistant, from counts over their own sessions.",
+ "paper-number-chain": "Checks every number of a paper along one chain: code, tables, figures, manuscript text."
 }
