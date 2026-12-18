@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>The agent loop: how Clara's agent.py works</title>
+<meta name="description" content="A 5-minute animated film about the core of clara/agent.py: the loop, the message list, one tool call, the exits and the summary. With a runnable 102-line version to type out.">
+<style>
+ :root{--bg:#080c0f;--ink:#e8f1f3;--muted:#7d99a2;--accent:#33c6b6;--line:#22363f;--panel:#0f1a20}
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:var(--bg);color:var(--ink);font-family:ui-monospace,monospace;font-size:14px;line-height:1.55;padding:28px 16px;max-width:1000px;margin:0 auto}
+ h1{font-size:24px;margin-bottom:6px}
+ h2{font-size:16px;margin:30px 0 8px}
+ p{color:var(--muted);font-size:13px;margin:8px 0 16px}
+ video{width:100%;height:auto;display:block;border-radius:10px;background:#000}
+ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+ ol{color:var(--muted);font-size:13px;margin:18px 0 0 22px}
+ ol.ch{list-style:none;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+ ol.ch button{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+ ol.ch button:hover{border-color:var(--accent)}ol.ch b{color:var(--accent);margin-right:8px}
+ table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 16px}
+ th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;margin:8px 0 16px}
+ code{color:var(--ink)}
+</style><link rel="stylesheet" href="../nav.css">
+</head><body>
+<nav class="nav" aria-label="Site">
+ <a href="../">Home</a>
+ <a href="../projects.html">Projects</a>
+ <a class="here" href="./">Films</a>
+ <a href="../clara.html">Clara</a>
+</nav>
+<h1>The agent loop: how Clara's agent.py works</h1>
+<p>A 5-minute animated film (18.12.2026). English, 720p. It walks through the core of <code>clara/agent.py</code> and ends with a small version you can type out yourself.</p>
+<video id="v" controls playsinline preload="metadata" src="agent_loop.mp4"></video>
+<ol class="ch">
+ <li><button data-t="0"><b>0:00</b>The agent is one loop</button></li>
+ <li><button data-t="59"><b>0:59</b>The memory is a list</button></li>
+ <li><button data-t="111"><b>1:51</b>One tool call, four steps</button></li>
+ <li><button data-t="159"><b>2:39</b>When the loop ends</button></li>
+ <li><button data-t="213"><b>3:33</b>When the list gets too long</button></li>
+ <li><button data-t="258"><b>4:18</b>Write it yourself</button></li>
+</ol>
+
+<h2>Write it yourself</h2>
+<p>The file <a href="agent-loop/mini_agent.py">mini_agent.py</a> (102 lines, standard library only) is the loop of the film as a program.
+The tests in <a href="agent-loop/test_mini_agent.py">test_mini_agent.py</a> need no model server.</p>
+<pre><code>python test_mini_agent.py                      # 6 tests with a scripted model
+
+export MINI_URL=http://127.0.0.1:8000/v1       # any server that speaks the OpenAI chat format
+export MINI_MODEL=my-model                     # MINI_KEY only if the server wants a key
+python mini_agent.py "How many Python files are in this folder?"</code></pre>
+<p>The program asks before every shell command and has no sandbox: answer "y" only to commands you understand.</p>
+
+<h2>The same parts in both files</h2>
+<table>
+ <tr><th>In the film</th><th>mini_agent.py</th><th>clara/agent.py</th></tr>
+ <tr><td>Send the conversation to the model</td><td><code>request()</code></td><td><code>_request()</code>, with retries in <code>_request_retry()</code></td></tr>
+ <tr><td>Run one tool call, always return text</td><td><code>execute()</code></td><td><code>_execute()</code></td></tr>
+ <tr><td>The loop</td><td><code>run()</code></td><td><code>run()</code>: <code>for turn in range(self.max_turns)</code></td></tr>
+ <tr><td>Stop on a repeated call</td><td><code>LOOP_STOP</code></td><td><code>_count_repeat()</code>, <code>LOOP_WARN</code>, <code>LOOP_STOP</code></td></tr>
+ <tr><td>Summary when the list is too long</td><td><code>compact()</code></td><td><code>auto_compact()</code>, <code>compact()</code>, <code>_pinned_task()</code></td></tr>
+ <tr><td>Skills in the system prompt</td><td><code>discover_skills()</code></td><td><code>discover_skills()</code> in <code>clara/skills.py</code></td></tr>
+</table>
+<p>The film counts the working copy of 18.12.2026 (868 lines). The copy of <a href="../clara-agent/clara/agent.py">clara/agent.py</a> in this repository is from an earlier state (767 lines); the functions and limits named in the film are the same in both.</p>
+<p>The code pictures in the last chapter are shortened for the screen. In the test run shown there, the small agent counted the Python files of a folder with two tool calls.</p>
+
+<p><a href="agent_loop.mp4" download>Download the video</a> · <a href="clara-agent.html">Earlier film: the harness</a> · <a href="./">All films</a> · <a href="../">Working station home</a></p>
+<script>
+ document.querySelectorAll("ol.ch button").forEach(function (b) {
+  b.addEventListener("click", function () { var v = document.getElementById("v"); v.currentTime = Number(b.dataset.t); v.play(); });
+ });
+</script>
+</body></html>
