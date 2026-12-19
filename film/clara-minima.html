@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Clara minima: from your first API call to a small agent</title>
+<meta name="description" content="A 9-minute animated film for absolute beginners: what an API call is, why the list of messages is the memory, how a tool works, and how one loop makes an agent that writes text and code. With four small Python files and a learning game.">
+<style>
+ :root{--bg:#080c0f;--ink:#e8f1f3;--muted:#7d99a2;--accent:#33c6b6;--line:#22363f;--panel:#0f1a20}
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:var(--bg);color:var(--ink);font-family:ui-monospace,monospace;font-size:14px;line-height:1.55;padding:28px 16px;max-width:1000px;margin:0 auto}
+ h1{font-size:24px;margin-bottom:6px}
+ h2{font-size:16px;margin:30px 0 8px}
+ p{color:var(--muted);font-size:13px;margin:8px 0 16px}
+ video{width:100%;height:auto;display:block;border-radius:10px;background:#000}
+ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+ ol,ul{color:var(--muted);font-size:13px;margin:8px 0 16px 22px}
+ ol.ch{list-style:none;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+ ol.ch button{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+ ol.ch button:hover{border-color:var(--accent)}ol.ch b{color:var(--accent);margin-right:8px}
+ table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 16px}
+ th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;margin:8px 0 16px}
+ code{color:var(--ink)}
+ a.game{display:block;margin:18px 0 0;padding:14px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--ink)}
+ a.game b{color:var(--accent)}
+</style><link rel="stylesheet" href="../nav.css">
+</head><body>
+<nav class="nav" aria-label="Site">
+ <a href="../">Home</a>
+ <a href="../projects.html">Projects</a>
+ <a class="here" href="./">Films</a>
+ <a href="../clara.html">Clara</a>
+</nav>
+<h1>Clara minima: from your first API call to a small agent</h1>
+<p>A 9-minute animated film (19.12.2026). English, 720p. For people who have never called a language model from their own code. It builds a small agent that writes text and code, in four steps, and shows one real run of it.</p>
+<video id="v" controls playsinline preload="metadata" src="clara_minima.mp4"></video>
+<ol class="ch">
+ <li><button data-t="0"><b>0:00</b>What is an API call?</button></li>
+ <li><button data-t="60"><b>1:00</b>Your first call, line by line</button></li>
+ <li><button data-t="126"><b>2:06</b>The model forgets everything</button></li>
+ <li><button data-t="175"><b>2:55</b>Give the model a tool</button></li>
+ <li><button data-t="226"><b>3:46</b>Run the tool by hand</button></li>
+ <li><button data-t="283"><b>4:43</b>Put it in a loop</button></li>
+ <li><button data-t="356"><b>5:56</b>One real run, step by step</button></li>
+ <li><button data-t="428"><b>7:08</b>What keeps it safe</button></li>
+ <li><button data-t="494"><b>8:14</b>From minima to Clara</button></li>
+</ol>
+<a class="game" href="agent-game.html"><b>Play the game: Be the agent →</b><br>Six short levels, about 15 minutes, no coding needed. You play the program: you build the request, keep the list, run the tool and decide when the loop ends.</a>
+
+<h2>The four files</h2>
+<p>Each file runs on its own and uses only the Python standard library. Type them out in this order; every file adds one idea.</p>
+<table>
+ <tr><th>File</th><th>Lines</th><th>The one idea</th><th>Chapter</th></tr>
+ <tr><td><a href="agent-minima/01_first_call.py">01_first_call.py</a></td><td>47</td><td>An API call: address, key, content; send, wait, unpack the reply</td><td>1, 2</td></tr>
+ <tr><td><a href="agent-minima/02_conversation.py">02_conversation.py</a></td><td>44</td><td>The model remembers nothing; the list of messages is the memory</td><td>3</td></tr>
+ <tr><td><a href="agent-minima/03_one_tool.py">03_one_tool.py</a></td><td>62</td><td>A tool: the model asks for it, your program runs it and sends the result back</td><td>4, 5</td></tr>
+ <tr><td><a href="agent-minima/clara_minima.py">clara_minima.py</a></td><td>137</td><td>The loop, three tools (look, read, write) and four safety rules</td><td>6, 7, 8</td></tr>
+</table>
+<p>Also there: <a href="agent-minima/test_clara_minima.py">test_clara_minima.py</a> (7 tests that need no model server) and the three text files of <code>example_folder</code>
+(<a href="agent-minima/example_folder/appointments.txt">appointments.txt</a>, <a href="agent-minima/example_folder/notes.txt">notes.txt</a>, <a href="agent-minima/example_folder/shopping.txt">shopping.txt</a>).
+All files in one place: <a href="https://github.com/mendeltem/clara_working_station/tree/main/film/agent-minima">film/agent-minima on GitHub</a>.</p>
+
+<h2>Run them</h2>
+<p>You need Python 3 and a key for a model server. The files are set up for the Clé hub: they read your own key from the file <code>~/.config/cle/api_key</code>. For another server that speaks the same chat format, change the three lines <code>URL</code>, <code>KEY</code> and <code>MODEL</code> at the top of each file.</p>
+<pre><code>python 01_first_call.py
+python 02_conversation.py
+python 03_one_tool.py
+
+python test_clara_minima.py          # 7 tests, no model server needed
+
+cd example_folder
+python ../clara_minima.py "Read appointments.txt and write a short reminder for the dentist appointment into reminder.txt."</code></pre>
+
+<h2>What the real run printed</h2>
+<p>This is the run shown in chapter 7 (19.12.2026, model <code>fast</code>): three steps, two tools, one question to the user.</p>
+<pre><code>STEP 1: sending 2 messages to the model
+  the model asks for: read_file {"path": "appointments.txt"}
+  the tool returns:   Appointments | Tuesday 09:30  car inspection | Thursday 14:15 dentist, Dr.
+
+STEP 2: sending 4 messages to the model
+  the model asks for: write_file {"path": "reminder.txt", "content": "Reminder: Dentist appointment\nWh
+
+----- the model wants to create the new file reminder.txt: -----
+Reminder: Dentist appointment
+When: Thursday at 14:15
+Who: Dr. Example
+Where: Garden Street 5
+
+-----
+  allow? [y/n] y
+  the tool returns:   written: reminder.txt, 94 characters
+
+STEP 3: sending 6 messages to the model
+  the model answers with text: the loop ends</code></pre>
+<p>A model does not answer the same way every time: your run can take other steps or other words.</p>
+
+<h2>What keeps clara_minima.py safe</h2>
+<ul>
+ <li>It can look into a folder, read a file and write a file. It cannot run commands.</li>
+ <li>The tools work only inside the folder where you start the program.</li>
+ <li>Before every write it shows you the text and asks <code>allow? [y/n]</code>.</li>
+ <li>It stops after 10 steps, and when the same call comes 3 times in a row with the same result.</li>
+</ul>
+<p>Everything a tool reads is sent to the model server. Start the program only in a folder without private data, and never in a folder with patient data.</p>
+
+<h2>From minima to Clara</h2>
+<table>
+ <tr><th>In the film</th><th>clara_minima.py</th><th>clara/agent.py</th></tr>
+ <tr><td>Send the list to the model</td><td><code>ask_model()</code></td><td><code>_request()</code>, with retries</td></tr>
+ <tr><td>Run one tool call, always return text</td><td><code>run_tool()</code></td><td><code>_execute()</code></td></tr>
+ <tr><td>The loop</td><td><code>run()</code>, at most 10 steps</td><td><code>run()</code>, at most 60 steps by default</td></tr>
+ <tr><td>Stop on a repeated call</td><td>after 3 times</td><td>warning after 3, stop after 6</td></tr>
+ <tr><td>Ask the user</td><td>one question before every write</td><td>permission rules</td></tr>
+ <tr><td>Tools</td><td>3: look, read, write</td><td>17, one of them runs commands</td></tr>
+ <tr><td>A list that grows too long</td><td>not handled</td><td>a summary replaces the earlier conversation</td></tr>
+</table>
+<p>The film before this one, <a href="agent-loop.html">The agent loop</a>, walks through <code>clara/agent.py</code> itself. The code pictures in both films are shortened for the screen; the files are the full versions.</p>
+
+<p><a href="clara_minima.mp4" download>Download the video</a> · <a href="agent-game.html">The game</a> · <a href="agent-loop.html">Earlier film: the agent loop</a> · <a href="./">All films</a> · <a href="../">Working station home</a></p>
+<script>
+ document.querySelectorAll("ol.ch button").forEach(function (b) {
+  b.addEventListener("click", function () { var v = document.getElementById("v"); v.currentTime = Number(b.dataset.t); v.play(); });
+ });
+</script>
+</body></html>

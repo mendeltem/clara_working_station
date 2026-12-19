@@ -23,6 +23,7 @@ portfolio: only what was produced here is listed.*
 
 - **The updated working station, November 2026 (23 min, 4 parts, clickable chapters): one Clara for phone and terminal, small staged work sessions, two safety doors, how Clara is tested:** https://mendeltem.github.io/clara_working_station/film/clara-november.html
 - **The 39 skills, one by one (15 min, 11 chapters, 25.11.2026): what a skill is, what each skill does, the review and the repair:** https://mendeltem.github.io/clara_working_station/film/skills-one-by-one.html
+- **Clara minima (9 min, 19.12.2026), for absolute beginners: from the first API call to a small agent that writes text and code; with four small Python files and the learning game "Be the agent":** https://mendeltem.github.io/clara_working_station/film/clara-minima.html
 - **The agent loop (5 min, 18.12.2026), how clara/agent.py works: the loop, the message list, one tool call, the exits, the summary; with a 102-line version to type out:** https://mendeltem.github.io/clara_working_station/film/agent-loop.html
 - **The smuggling test (5 min, 07.11.2026), can patient data slip out? Two doors, 13 routing cases, 30 harmless and 15 sensitive searches:** https://mendeltem.github.io/clara_working_station/film/smuggling-test.html
 - **Carbon-X explained (8 min), a DNA language model running locally on the working station:** https://mendeltem.github.io/clara_working_station/film/carbon-x.html

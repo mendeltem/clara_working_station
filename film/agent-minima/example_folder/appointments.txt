@@ -1,0 +1,4 @@
+Appointments
+Tuesday 09:30  car inspection
+Thursday 14:15 dentist, Dr. Example, Garden Street 5
+Friday 18:00   dinner with the neighbours

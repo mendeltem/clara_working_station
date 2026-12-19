@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Be the agent: a learning game for beginners</title>
+<meta name="description" content="A learning game for beginners, about 15 minutes. You play the program around a language model: you send the request, keep the list of messages, run the tools and decide when the loop ends. Built on clara_minima.py.">
+<style>
+ :root{--bg:#080c0f;--ink:#e8f1f3;--muted:#9db4bb;--accent:#33c6b6;--line:#22363f;--panel:#0f1a20;--good:#5fd38a;--bad:#ff8a80;--warn:#e8c15a;--blue:#7ab8ff;--purple:#c4a3ff}
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;padding:22px 16px 60px;max-width:900px;margin:0 auto}
+ code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+ nav.top{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+ h1{font-size:28px;line-height:1.2;margin-bottom:4px}
+ h2{font-size:21px;line-height:1.3;margin:4px 0 10px}
+ p{margin:8px 0 12px}
+ .sub{color:var(--muted);margin-bottom:14px}
+ .muted{color:var(--muted)}
+ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:16px;line-height:1.45;margin:10px 0 14px;white-space:pre;max-width:100%}
+ code{font-size:.95em}
+ p code,li code,.why code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left}
+ button:hover:not(:disabled){border-color:var(--accent)}
+ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+ button:disabled{cursor:default;opacity:.75}
+ button.go{background:var(--accent);color:#04201c;border-color:var(--accent);font-weight:700;text-align:center;padding:11px 22px}
+ button.go:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);font-weight:400}
+ .dots{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
+ .dots span{flex:1 1 40px;min-width:40px;height:8px;border-radius:4px;background:var(--line)}
+ .dots span.done{background:var(--accent)}.dots span.now{background:var(--warn)}
+ .where{color:var(--muted);font-size:16px}
+ .card{background:#0b1418;border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px}
+ .opts{display:grid;gap:9px;margin:12px 0 4px}
+ .opts button{width:100%;overflow-wrap:anywhere}
+ .opts button .mono{font-size:16px}
+ .opts button.right{border-color:var(--good);background:#0f2a1c;opacity:1}
+ .opts button.wrong{border-color:var(--bad);background:#2a1414;opacity:1}
+ .opts button[aria-pressed="true"]{border-color:var(--warn);background:#2a2410}
+ .mark{font-weight:700;margin-right:6px}
+ .why{border-left:4px solid var(--line);padding:8px 12px;margin:14px 0 12px;border-radius:0 8px 8px 0;background:var(--panel);min-height:1px}
+ .why:empty{display:none}
+ .why.good{border-left-color:var(--good)}.why.bad{border-left-color:var(--bad)}
+ .why b.g{color:var(--good)}.why b.b{color:var(--bad)}
+ .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+ .slots{display:grid;gap:9px;margin:12px 0}
+ .slot{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch}
+ .slot .lab{color:var(--muted);align-self:center}
+ .slot button{min-height:46px;overflow-wrap:anywhere;font-size:16px}
+ .slot button.active{border-color:var(--warn);border-style:dashed}
+ .slot button.right{border-color:var(--good)}.slot button.wrong{border-color:var(--bad)}
+ .parts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+ .parts button{font-size:16px;overflow-wrap:anywhere;max-width:100%}
+ .parts button.used{display:none}
+ .list{border:1px solid var(--line);border-radius:8px;margin:10px 0 14px;overflow:hidden}
+ .list .head{background:var(--panel);padding:6px 12px;color:var(--muted);font-size:16px;border-bottom:1px solid var(--line)}
+ .msg{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:16px}
+ .msg:last-child{border-bottom:0}
+ .msg.new{background:#11242a}
+ .msg .role{font-weight:700}
+ .msg .txt{overflow-wrap:anywhere}
+ .r-system{color:var(--purple)}.r-user{color:var(--warn)}.r-assistant{color:var(--blue)}.r-tool{color:var(--good)}
+ .gap{background:#2a2410;border:1px dashed var(--warn);border-radius:4px;padding:0 6px;color:var(--warn)}
+ .filled{color:var(--good)}
+ table{border-collapse:collapse;width:100%;margin:10px 0 16px}
+ th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}th{color:var(--muted);font-weight:600}
+ ol.next{margin:8px 0 14px 24px}ol.next li{margin:4px 0}
+ @media (max-width:560px){
+  body{font-size:16px;padding:16px 12px 50px}
+  h1{font-size:24px}h2{font-size:19px}
+  .card{padding:14px 12px 16px}
+  .slot{grid-template-columns:1fr;gap:3px}
+  .msg{grid-template-columns:1fr;gap:0}
+ }
+</style>
+</head><body>
+<nav class="top" aria-label="Site">
+ <a href="clara-minima.html">&larr; Back to the film</a>
+ <a href="index.html">All films</a>
+</nav>
+<h1>Be the agent</h1>
+<p class="sub">A learning game for beginners, about 15 minutes. No coding needed.</p>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<main id="stage" class="card"></main>
+
+<script>
+"use strict";
+/* Where the code files lie, relative to this page. Change this one line if the folder moves. */
+var CODE_BASE = "agent-minima/";
+var FILM_PAGE = "clara-minima.html";
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function pre(s) { return "<pre><code>" + esc(s) + "</code></pre>"; }
+function c(s) { return "<code>" + esc(s) + "</code>"; }
+function mono(s) { return '<span class="mono">' + esc(s) + "</span>"; }
+
+/* ---- the real run of clara_minima.py that level 4 replays (task, calls and results as recorded) ---- */
+var TASK = "Read appointments.txt and write a short reminder for the dentist appointment into reminder.txt.";
+var M_SYSTEM = { role: "system", text: "You write text and code into files in the current folder. Use the tools to look, read and write. When the task is done, reply without a tool call." };
+var M_USER = { role: "user", text: TASK };
+var M_CALL1 = { role: "assistant", text: 'tool call: read_file {"path": "appointments.txt"}' };
+var M_RES1 = { role: "tool", text: "Appointments | Tuesday 09:30 car inspection | Thursday 14:15 dentist, Dr. Example, Garden Street 5 | Friday 18:00 dinner with the neighbours" };
+var M_CALL2 = { role: "assistant", text: 'tool call: write_file {"path": "reminder.txt", "content": "Reminder: Dentist appointment\\nWhen: Thursday at 14:15\\nWho: Dr. Example\\nWhere: Garden Street 5\\n"}' };
+var M_RES2 = { role: "tool", text: "written: reminder.txt, 94 characters" };
+var M_ANSWER = { role: "assistant", text: "I've read appointments.txt and written a short reminder for the dentist appointment into reminder.txt: Reminder: Dentist appointment with Dr. Example on Thursday at 14:15 at Garden Street 5." };
+
+var LOOP_CODE = [
+ "for step in range(1, MAX_STEPS + 1):",
+ "    reply = @1@",
+ "    @2@",
+ '    calls = reply.get("tool_calls") or []',
+ "    if not calls:",
+ "        @3@",
+ "    for call in calls:",
+ '        name = call["function"]["name"]',
+ '        arguments_text = call["function"]["arguments"]',
+ "        result = run_tool(name, arguments_text)",
+ "        @4@"
+];
+var GAP_FILL = {
+ 1: "ask_model(messages)",
+ 2: "messages.append(reply)",
+ 3: 'return reply.get("content") or ""',
+ 4: 'messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})'
+};
+function loopHtml(now) {
+ return "<pre><code>" + LOOP_CODE.map(function (line) {
+  return esc(line).replace(/@(\d)@/, function (_, n) {
+   n = Number(n);
+   if (n < now) return '<span class="filled">' + esc(GAP_FILL[n]) + "</span>";
+   if (n === now) return '<span class="gap">gap ' + n + " ?</span>";
+   return "...";
+  });
+ }).join("\n") + "</code></pre>";
+}
+
+var LEVELS = [
+/* ------------------------------------------------------------------ 1 */
+{ title: "The call", intro: "A language model runs on a server, a computer somewhere else. Your program talks to it with an <b>API call</b>. Here you build one.", steps: [
+ { type: "choice",
+   q: "What is an API call?",
+   opts: [
+    { t: "A special AI program that you must install first", why: "Nothing special is installed. The first script uses only parts that come with Python: <code>json</code>, <code>os</code>, <code>urllib.request</code> and <code>pathlib</code>." },
+    { t: "A web request: your program sends a letter to a server and waits for the reply", ok: true, why: "It is the same kind of request a browser makes. You send text to an address and get text back." },
+    { t: "The model running inside your Python file", why: "The model is not in your file. It runs on the server. Your file only sends a request and reads the reply." }
+   ] },
+ { type: "build",
+   q: "Build the request of <code>01_first_call.py</code>. Pick a slot, then click the part that belongs there.",
+   slots: [
+    { lab: "The address", part: "url", hint: "The address says where the letter goes." },
+    { lab: "The key", part: "key", hint: "The key proves who you are. It is read from a file and sent in the envelope." },
+    { lab: "Body: the model", part: "model", hint: "The body names the model that should answer." },
+    { lab: "Body: the messages", part: "messages", hint: "The messages are what you want to say: a list, here with one entry." }
+   ],
+   parts: [
+    { id: "messages", t: '[{"role": "user", "content": "What is the capital of France? ..."}]' },
+    { id: "x1", t: "print(answer)" },
+    { id: "url", t: "https://cle.charite.de/api/chat/completions" },
+    { id: "model", t: '"fast"' },
+    { id: "x2", t: "import json" },
+    { id: "key", t: '"Bearer " + KEY' }
+   ],
+   good: "That is the whole letter: an address, a key that proves who you are, and a body with the model name and the list of messages. The body also carries one switch for this server, so that the model answers directly.",
+   bad: "Not yet. The red slots hold the wrong part: " },
+ { type: "choice",
+   q: "Before sending, the script packs the body with <code>json.dumps(body).encode()</code>. What does that line do?",
+   opts: [
+    { t: "Python dictionary → JSON text → bytes", ok: true, why: "A server cannot read a Python dictionary. <code>json.dumps</code> writes it as text, and <code>.encode()</code> turns the text into bytes that can travel." },
+    { t: "It sends the request to the server", why: "Sending happens one step later, in <code>urllib.request.urlopen(request)</code>. This line only packs." },
+    { t: "It asks the model to think harder", why: "No. It only changes the form of the data: dictionary, then text, then bytes." }
+   ] },
+ { type: "choice",
+   q: "The reply comes back as JSON and becomes a dictionary again. This is the real reply to the question about France, shortened. Which line gets only the text of the model?",
+   ctx: pre('{\n  "id": "chatcmpl-965c1580-...",\n  "choices": [\n    {\n      "finish_reason": "stop",\n      "index": 0,\n      "message": {\n        "content": "The capital of France is Paris.",\n        "role": "assistant",\n        "tool_calls": null\n      }\n    }\n  ],\n  "model": "fast",\n  "usage": {"prompt_tokens": 588, "completion_tokens": 26, "total_tokens": 614}\n}'),
+   opts: [
+    { t: 'answer["model"]', code: true, why: 'That gives <code>"fast"</code>, the name of the model, not what it said.' },
+    { t: 'answer["usage"]["total_tokens"]', code: true, why: "That gives 614, a count of how much text was processed. The text itself is elsewhere." },
+    { t: 'answer["choices"][0]["message"]["content"]', code: true, ok: true, why: 'Follow the path: <code>choices</code>, the first entry, its <code>message</code>, and there <code>content</code>. That is "The capital of France is Paris."' },
+    { t: 'answer["id"]', code: true, why: "That is only the number of this reply." }
+   ] }
+] },
+/* ------------------------------------------------------------------ 2 */
+{ title: "The memory", intro: "The model remembers nothing between two calls. Whoever keeps the list of messages keeps the memory. That is you, the program.", steps: [
+ { type: "choice",
+   q: "<code>02_conversation.py</code>, part A, makes two separate calls. What did the model answer to call 2?",
+   ctx: pre('call 1 sends:  [{"role": "user", "content": "My favourite number is 42. Please remember it."}]\ncall 2 sends:  [{"role": "user", "content": "What is my favourite number?"}]'),
+   opts: [
+    { t: '"Your favorite number is 42."', why: "That was the answer in part B, when the whole list travelled. In part A, call 2 held only the question." },
+    { t: '"... I don\'t know what your favorite number is!"', ok: true, why: 'In the real run the model said it has no access to this unless "you\'ve shared them with me in this specific conversation". Call 2 did not contain the first message.' },
+    { t: "An error message from the server", why: "The call itself was fine. The model simply had nothing to go on." }
+   ] },
+ { type: "choice",
+   q: "Why did it not know, although call 1 said \"Please remember it\"?",
+   opts: [
+    { t: "The server keeps nothing between calls. The model sees only what is in this one call.", ok: true, why: "Each call starts from zero. \"Remember it\" cannot work, because there is no place on the server where it would be kept for you." },
+    { t: "The model needs more time to learn the number", why: "Waiting does not help. Nothing from call 1 is stored for call 2." },
+    { t: "The key was wrong in the second call", why: "With a wrong key there would be no answer at all. The model answered; it just had not seen the number." }
+   ] },
+ { type: "multi",
+   q: "Part B repairs this. Which messages does the program send in the second call? Pick all that travel.",
+   opts: [
+    { t: 'user: "My favourite number is 42. Please remember it."', ok: true },
+    { t: 'assistant: "Understood. I have noted that your favorite number is 42"', ok: true },
+    { t: "The id of the first reply, so the server can look it up", ok: false },
+    { t: 'user: "What is my favourite number?"', ok: true }
+   ],
+   good: "All three messages travel together: your first message, what the model said, and the new question. The real run printed: \"The list we sent had 3 messages\". The answer was: \"Your favorite number is 42.\"",
+   bad: "Not quite. The server looks nothing up, so an id does not help. Everything the model should know must be in the list itself: both of your messages and the model's own reply." },
+ { type: "choice",
+   q: "Which line of the script keeps what the model said?",
+   opts: [
+    { t: "print(reply)", code: true, why: "Printing only shows it to you. The list stays as it was." },
+    { t: "messages = [second]", code: true, why: "That throws the old list away and keeps only the new question. This is the mistake of part A." },
+    { t: "messages.append(reply)", code: true, ok: true, why: "<code>append</code> puts the reply at the end of the list. The list grows; nothing is thrown away." }
+   ] }
+] },
+/* ------------------------------------------------------------------ 3 */
+{ title: "One tool", intro: "A model can only read and write text. It cannot look into a folder. So the program offers it a <b>tool</b> and runs it for the model.", steps: [
+ { type: "choice",
+   q: "<code>03_one_tool.py</code> tells the model that a tool <code>list_files</code> exists. What does the model get to read about it?",
+   opts: [
+    { t: "The Python code of the function list_files", why: "The model never sees our Python code. It only reads a description." },
+    { t: "Only a description: the name, what it does, and which parameters it takes", ok: true, why: "The description says: name <code>list_files</code>, \"List the names of the files in a folder.\", one parameter <code>folder</code>. That text travels in the body under <code>tools</code>." },
+    { t: "The names of all files on the computer", why: "Nothing from the computer is sent unless a tool is run and its result is put into the list." }
+   ] },
+ { type: "choice",
+   q: "The question was \"Which files are in the folder example_folder?\". The model did not answer with text. It sent this. Who runs <code>list_files</code> now?",
+   ctx: pre('"content": null,\n"tool_calls": [{\n  "function": {"name": "list_files",\n               "arguments": "{\\"folder\\": \\"example_folder\\"}"}\n}]'),
+   opts: [
+    { t: "The model runs it on the server", why: "The model can only write text. This tool call is text too: a wish, not an action." },
+    { t: "Our program runs it, on our computer", ok: true, why: "The tool call is a request. Our program reads the name and the arguments and calls the real Python function <code>list_files</code>." },
+    { t: "Nobody: the server already put the file names into the reply", why: "The reply holds only the request. The server has no access to our folder." }
+   ] },
+ { type: "choice",
+   q: "The arguments arrived as <code>\"{\\\"folder\\\": \\\"example_folder\\\"}\"</code>. What is that, and what does the program do with it?",
+   opts: [
+    { t: "JSON text. json.loads turns it into a dictionary.", ok: true, why: "The arguments arrive as text. <code>json.loads</code> makes the dictionary <code>{'folder': 'example_folder'}</code> out of it, and then <code>arguments[\"folder\"]</code> works." },
+    { t: "Already a Python dictionary. It can be used directly.", why: "Look at the outer quotation marks: it is text. Without <code>json.loads</code> the program could not read the folder name from it." },
+    { t: "A file that must be opened first", why: "It is a short piece of text inside the reply, not a file." }
+   ] },
+ { type: "choice",
+   q: "The tool returned three names. The result goes into the list as a new message. Which role does it get?",
+   ctx: pre("appointments.txt\nnotes.txt\nshopping.txt"),
+   opts: [
+    { t: "user", code: true, why: "<code>user</code> is for what the person wrote. The result did not come from the person." },
+    { t: "assistant", code: true, why: "<code>assistant</code> is for what the model wrote. The model did not write the result." },
+    { t: "tool", code: true, ok: true, why: "A tool result is a message with the role <code>tool</code>. It also carries the id of the call it answers." },
+    { t: "system", code: true, why: "<code>system</code> is for the rules at the very start of a conversation." }
+   ] },
+ { type: "choice",
+   q: "The list now holds three messages: the question, the tool call, the result. What does the program do next?",
+   opts: [
+    { t: "Send only the tool result to the model", why: "The model has forgotten the question and its own tool call. It needs the whole list." },
+    { t: "Nothing more: the model already knows the result", why: "The tool ran on our computer. The model knows nothing about the result until we send it." },
+    { t: "Call the model again with the whole list, so it can answer", ok: true, why: "Call 2 carries all three messages. In the real run the model then answered that the folder contains appointments.txt, notes.txt and shopping.txt." }
+   ] }
+] },
+/* ------------------------------------------------------------------ 4 */
+{ title: "You are the loop", intro: "Now the full agent, <code>clara_minima.py</code>. This is a real run. The task was: <i>" + esc(TASK) + "</i> You decide what the program does next.", steps: [
+ { type: "choice",
+   q: "The program has just started. The list holds the rules and the task. What do you do?",
+   list: [M_SYSTEM, M_USER], fresh: 2,
+   opts: [
+    { t: "Run read_file on appointments.txt", why: "The program never decides by itself which tool to run. Only the model can ask for one, and it has not been asked yet." },
+    { t: "Send the list to the model", ok: true, why: "The run printed: \"STEP 1: sending 2 messages to the model\"." },
+    { t: "Print the answer and end", why: "There is no answer yet. Nobody has asked the model." }
+   ] },
+ { type: "choice",
+   q: "The model replied with a tool call. Its reply is now message 3. What do you do?",
+   list: [M_SYSTEM, M_USER, M_CALL1], fresh: 1,
+   opts: [
+    { t: "Run read_file, put the result into the list as a tool message, then send the list again", ok: true, why: "The tool returned the content of the file. It became message 4, and the run printed: \"STEP 2: sending 4 messages to the model\"." },
+    { t: "Ask the user: allow? [y/n]", why: "Only <code>write_file</code> asks. Reading inside the start folder changes nothing, so <code>read_file</code> runs directly." },
+    { t: "Send the list to the model again right away", why: "The model asked for a file and would get no content. Its tool call would stay without an answer." },
+    { t: "Print the answer and end", why: "The reply has a tool call and no text. The loop ends only when the model answers without a tool call." }
+   ] },
+ { type: "choice",
+   q: "The model has read the file. Now it asks for write_file. What do you do first?",
+   list: [M_SYSTEM, M_USER, M_CALL1, M_RES1, M_CALL2], fresh: 2,
+   opts: [
+    { t: "Write reminder.txt at once", why: "Safety rule 4: you decide about every write. The program shows the text and asks first." },
+    { t: "Send the list to the model again", why: "The model is waiting for the result of its tool call. First the tool has to be handled." },
+    { t: "Show the user the text and ask: allow? [y/n]", ok: true, why: "The program printed \"the model wants to create the new file reminder.txt\", then the four lines of the reminder, then \"allow? [y/n]\"." }
+   ] },
+ { type: "choice",
+   q: "The user typed <code>y</code>. What do you do?",
+   list: [M_SYSTEM, M_USER, M_CALL1, M_RES1, M_CALL2], fresh: 0,
+   opts: [
+    { t: "Write the file and end the program", why: "The model does not know yet that the file was written. And the program does not decide when the task is done; the model does." },
+    { t: "Write the file, put \"written: reminder.txt, 94 characters\" into the list as a tool message, then send the list again", ok: true, why: "The result became message 6, and the run printed: \"STEP 3: sending 6 messages to the model\"." },
+    { t: "Send the list again without a result, the file is written anyway", why: "Every tool call needs its result in the list. Without it the model cannot know whether the write worked." }
+   ] },
+ { type: "choice",
+   q: "The model replied to the 6 messages. This time the reply has text and no tool call. What do you do?",
+   list: [M_SYSTEM, M_USER, M_CALL1, M_RES1, M_CALL2, M_RES2, M_ANSWER], fresh: 2,
+   opts: [
+    { t: "Send the list to the model once more, to be sure", why: "The model has said it is done. Another call would only cost time." },
+    { t: "Run write_file again", why: "The model did not ask for a tool. The program runs a tool only when the model asks." },
+    { t: "Print the answer and end the loop", ok: true, why: "No tool call means: this is the answer. The run printed \"the model answers with text: the loop ends\". Three model steps, two tool calls, one file written." }
+   ] }
+] },
+/* ------------------------------------------------------------------ 5 */
+{ title: "What can go wrong", intro: "Models make mistakes. A good loop does not crash on them and does not run for ever. What does <code>clara_minima.py</code> do in each case?", steps: [
+ { type: "choice",
+   q: "The model asks for a tool called <code>delete_everything</code>. The program has no such tool.",
+   opts: [
+    { t: "The program crashes with an error", why: "A crash would end the work. The check <code>if name not in PYTHON_TOOLS</code> catches this before anything runs." },
+    { t: "The text \"ERROR: there is no tool called delete_everything\" goes back to the model as the tool result", ok: true, why: "Whatever goes wrong, the model gets a text. It can read it and try one of the three tools that exist." },
+    { t: "The program writes the missing tool by itself", why: "The program has exactly three tools: <code>list_files</code>, <code>read_file</code>, <code>write_file</code>. It cannot make new ones." }
+   ] },
+ { type: "choice",
+   q: "The model asks: <code>read_file {\"path\": \"../../etc/hostname\"}</code>. That file lies outside the folder where the program was started.",
+   opts: [
+    { t: "The file is read, because the model asked for it", why: "Safety rule 3: the tools stay inside the start folder. The function <code>inside()</code> checks every path first." },
+    { t: "The loop stops at once", why: "This mistake does not end the loop. The model gets an error text and can go on." },
+    { t: "Nothing is read. The text \"ERROR: ValueError: ../../etc/hostname is outside the start folder\" goes back to the model.", ok: true, why: "<code>inside()</code> raises an error, <code>run_tool</code> catches it and returns it as text. The tool is your code, so you decide what it may touch." }
+   ] },
+ { type: "choice",
+   q: "The model sends arguments that are broken: <code>{not json</code>",
+   opts: [
+    { t: "The text \"ERROR: the arguments were not valid JSON\" goes back to the model", ok: true, why: "<code>json.loads</code> fails, the program catches that and tells the model in plain words. The model can send the call again, this time correctly." },
+    { t: "The program guesses what the model meant", why: "The program does not guess. It reports the problem to the model." },
+    { t: "The program ends with a JSONDecodeError", why: "The error is caught with <code>try</code> and <code>except</code>, so the program keeps running." }
+   ] },
+ { type: "choice",
+   q: "The model asks for <code>write_file</code>. The program shows the text and asks \"allow? [y/n]\". The user types <code>n</code>.",
+   opts: [
+    { t: "The file is written anyway, the question was only a notice", why: "Without a <code>y</code> nothing is written. That is the point of safety rule 4." },
+    { t: "Nothing is written. The text \"ERROR: not written, the user said no\" goes back to the model.", ok: true, why: "The model learns that the user refused and can react, for example by answering without the file." },
+    { t: "The program asks again and again until the user types y", why: "It asks once per write. A no is a no, and the model is told so." }
+   ] },
+ { type: "multi",
+   q: "The cases so far did not end the loop: the model got an error text and went on. Which two rules do stop the loop for good?",
+   opts: [
+    { t: "The same tool call with the same result came 3 times in a row", ok: true },
+    { t: "The model asked for a tool that does not exist", ok: false },
+    { t: "10 model steps are used up", ok: true },
+    { t: "The user answered n once", ok: false }
+   ],
+   good: "Safety rule 1: never more than <code>MAX_STEPS = 10</code> model steps; the program then returns \"[stopped after 10 steps]\". Safety rule 2: <code>SAME_CALL_STOP = 3</code>; the program returns \"[stopped: the same tool call came 3 times in a row]\". Both keep a confused model from running for ever.",
+   bad: "Not quite. An unknown tool and a no from the user only produce an error text for the model. The loop is stopped by the step limit (10) and by the repeat rule (the same call with the same result 3 times in a row)." }
+] },
+/* ------------------------------------------------------------------ 6 */
+{ title: "Fill the gaps", intro: "This is the loop of <code>clara_minima.py</code>. The lines that print and the repeat counter are left out here. Four lines are missing. You know all of them by now.", steps: [
+ { type: "choice", gap: 1,
+   q: "Gap 1: how does the program get the reply of the model?",
+   opts: [
+    { t: "ask_model(task)", code: true, why: "Only the task would travel. The model needs the whole list, with the rules and every earlier step." },
+    { t: "ask_model(messages)", code: true, ok: true, why: "One API call: the whole list goes in, one new message comes back." },
+    { t: "run_tool(messages)", code: true, why: "<code>run_tool</code> runs one tool. Asking the model is the job of <code>ask_model</code>." }
+   ] },
+ { type: "choice", gap: 2,
+   q: "Gap 2: the reply has arrived. What must happen before anything else?",
+   opts: [
+    { t: "messages.append(reply)", code: true, ok: true, why: "The reply goes into the list. Otherwise the next call would not contain what the model just said." },
+    { t: "messages = [reply]", code: true, why: "That would throw away the task and everything before. The list must grow, not start again." },
+    { t: "print(messages)", code: true, why: "Printing shows the list but changes nothing." }
+   ] },
+ { type: "choice", gap: 3,
+   q: "Gap 3: the reply has no tool call. What does the loop do?",
+   opts: [
+    { t: "continue", code: true, why: "That would ask the model again with nothing new in the list. The model has already answered." },
+    { t: "result = run_tool(name, arguments_text)", code: true, why: "There is no tool call, so there is nothing to run." },
+    { t: 'return reply.get("content") or ""', code: true, ok: true, why: "No tool wanted: this is the answer. <code>return</code> ends the loop and hands the text back." }
+   ] },
+ { type: "choice", gap: 4,
+   q: "Gap 4: the tool has run. Where does its result go?",
+   opts: [
+    { t: 'messages.append({"role": "user", "content": result})', code: true, why: "The result did not come from the person. A tool result has the role <code>tool</code>." },
+    { t: 'messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})', code: true, ok: true, why: "The result goes into the list as a tool message, with the id of the call it answers. Then the loop starts its next round." },
+    { t: "return result", code: true, why: "That would end the loop after the first tool. The model has not seen the result yet." }
+   ] }
+] }
+];
+
+/* ---------------------------------------------------------------- engine */
+var state = { level: -1, step: 0, score: LEVELS.map(function () { return 0; }), tried: false };
+var stage = document.getElementById("stage");
+var dots = document.getElementById("dots");
+window.GAME = { levels: LEVELS, state: state };
+
+function drawDots() {
+ dots.innerHTML = LEVELS.map(function (_, i) {
+  return '<span class="' + (i < state.level || state.level >= LEVELS.length ? "done" : i === state.level ? "now" : "") + '"></span>';
+ }).join("");
+}
+function focusFirst(sel) { var el = stage.querySelector(sel); if (el) el.focus(); }
+function listHtml(list, fresh) {
+ return '<div class="list"><div class="head">The list of messages: ' + list.length + "</div>" + list.map(function (m, i) {
+  return '<div class="msg' + (i >= list.length - fresh ? " new" : "") + '"><span class="role r-' + m.role + '">' + (i + 1) + " " + m.role + '</span><span class="txt">' + esc(m.text) + "</span></div>";
+ }).join("") + "</div>";
+}
+function header() {
+ var L = LEVELS[state.level];
+ return '<p class="where">Level ' + (state.level + 1) + " of " + LEVELS.length + " · question " + (state.step + 1) + " of " + L.steps.length + "</p><h2>" + esc(L.title) + "</h2>" +
+  (state.step === 0 ? "<p>" + L.intro + "</p>" : "");
+}
+function nextButton() {
+ var L = LEVELS[state.level], last = state.step === L.steps.length - 1;
+ return '<div class="row"><button class="go" id="next">' + (last ? (state.level === LEVELS.length - 1 ? "See your result" : "Next level") : "Next") + "</button></div>";
+}
+function wire() { var n = document.getElementById("next"); n.addEventListener("click", advance); n.focus(); }
+function advance() {
+ var L = LEVELS[state.level];
+ if (state.step < L.steps.length - 1) state.step += 1; else { state.level += 1; state.step = 0; }
+ state.tried = false; draw();
+}
+function point() { if (!state.tried) state.score[state.level] += 1; }
+
+function drawStart() {
+ stage.innerHTML = "<h2>You play the program</h2>" +
+  "<p>An agent has two parts. The <b>model</b> sits on a server and can do one thing: read text and write text. The <b>program</b> around it does everything else: it sends the request, keeps the conversation, runs the tools and decides when to stop.</p>" +
+  "<p>In this game you are the program. Six short levels take you from the first request to a complete small agent that writes text and code into files. Every example comes from a real run of the code that lies beside the film.</p>" +
+  '<table><tr><th>Level</th><th>What you learn</th></tr>' + LEVELS.map(function (L, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(L.title) + "</td></tr>"; }).join("") + "</table>" +
+  '<p class="muted">A wrong answer costs nothing but the point for that question. You always get an explanation and can try again.</p>' +
+  '<div class="row"><button class="go" id="start">Start</button></div>';
+ document.getElementById("start").addEventListener("click", function () { state.level = 0; state.step = 0; draw(); });
+}
+
+function drawChoice(S) {
+ stage.innerHTML = header() + (S.list ? listHtml(S.list, S.fresh) : "") + (S.gap ? loopHtml(S.gap) : "") + '<p id="q">' + S.q + "</p>" + (S.ctx || "") +
+  '<div class="opts" role="group" aria-labelledby="q">' + S.opts.map(function (o, i) {
+   return '<button data-i="' + i + '">' + (o.code ? mono(o.t) : esc(o.t)) + "</button>";
+  }).join("") + '</div><div class="why" id="why" role="status" aria-live="polite"></div><div id="after"></div>';
+ var why = document.getElementById("why");
+ stage.querySelectorAll(".opts button").forEach(function (b) {
+  b.addEventListener("click", function () {
+   var o = S.opts[Number(b.dataset.i)];
+   if (o.ok) {
+    point(); b.classList.add("right"); b.insertAdjacentHTML("afterbegin", '<span class="mark">✓</span>');
+    stage.querySelectorAll(".opts button").forEach(function (x) { x.disabled = true; });
+    why.className = "why good"; why.innerHTML = '<b class="g">Right.</b> ' + o.why;
+    if (S.gap) stage.querySelector("pre").outerHTML = loopHtml(S.gap + 1);
+    document.getElementById("after").innerHTML = nextButton(); wire();
+   } else {
+    state.tried = true; b.classList.add("wrong"); b.disabled = true; b.insertAdjacentHTML("afterbegin", '<span class="mark">✗</span>');
+    why.className = "why bad"; why.innerHTML = '<b class="b">Not this one.</b> ' + o.why + " Try another answer.";
+   }
+  });
+ });
+ focusFirst(".opts button");
+}
+
+function drawMulti(S) {
+ stage.innerHTML = header() + '<p id="q">' + S.q + "</p>" +
+  '<div class="opts" role="group" aria-labelledby="q">' + S.opts.map(function (o, i) {
+   return '<button data-i="' + i + '" aria-pressed="false">' + esc(o.t) + "</button>";
+  }).join("") + '</div><div class="row"><button class="go" id="check">Check</button></div><div class="why" id="why" role="status" aria-live="polite"></div><div id="after"></div>';
+ var why = document.getElementById("why"), btns = stage.querySelectorAll(".opts button");
+ btns.forEach(function (b) {
+  b.addEventListener("click", function () {
+   b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+   btns.forEach(function (x) { x.classList.remove("wrong"); });
+  });
+ });
+ document.getElementById("check").addEventListener("click", function () {
+  var allRight = true;
+  btns.forEach(function (b) { if ((b.getAttribute("aria-pressed") === "true") !== !!S.opts[Number(b.dataset.i)].ok) allRight = false; });
+  if (allRight) {
+   point();
+   btns.forEach(function (b) { b.disabled = true; if (S.opts[Number(b.dataset.i)].ok) { b.classList.add("right"); b.insertAdjacentHTML("afterbegin", '<span class="mark">✓</span>'); } });
+   document.getElementById("check").disabled = true;
+   why.className = "why good"; why.innerHTML = '<b class="g">Right.</b> ' + S.good;
+   document.getElementById("after").innerHTML = nextButton(); wire();
+  } else {
+   state.tried = true;
+   why.className = "why bad"; why.innerHTML = '<b class="b">Not yet.</b> ' + S.bad + " Change your picks and check again.";
+  }
+ });
+ focusFirst(".opts button");
+}
+
+function drawBuild(S) {
+ var filled = S.slots.map(function () { return null; }), active = 0, done = false;
+ stage.innerHTML = header() + '<p id="q">' + S.q + '</p><div class="slots" id="slots"></div><p class="muted">The parts:</p><div class="parts" id="parts"></div>' +
+  '<div class="row"><button class="go" id="check" disabled>Check</button></div><div class="why" id="why" role="status" aria-live="polite"></div><div id="after"></div>';
+ var slotsEl = document.getElementById("slots"), partsEl = document.getElementById("parts"), why = document.getElementById("why"), marks = S.slots.map(function () { return ""; });
+ function part(id) { return S.parts.filter(function (p) { return p.id === id; })[0]; }
+ function paint() {
+  slotsEl.innerHTML = S.slots.map(function (s, i) {
+   return '<div class="slot"><span class="lab">' + esc(s.lab) + '</span><button data-s="' + i + '" class="' + (i === active && !done ? "active " : "") + marks[i] + '" aria-label="' + esc(s.lab) + (filled[i] ? ": " + esc(part(filled[i]).t) : ": empty") + '"' + (done ? " disabled" : "") + ">" +
+    (filled[i] ? mono(part(filled[i]).t) : '<span class="muted">' + (i === active ? "click a part below" : "empty") + "</span>") + "</button></div>";
+  }).join("");
+  partsEl.innerHTML = S.parts.map(function (p) {
+   var used = filled.indexOf(p.id) >= 0;
+   return '<button data-p="' + p.id + '" class="' + (used ? "used" : "") + '"' + (used || done ? " disabled" : "") + ">" + mono(p.t) + "</button>";
+  }).join("");
+  document.getElementById("check").disabled = done || filled.indexOf(null) >= 0;
+  slotsEl.querySelectorAll("button").forEach(function (b) {
+   b.addEventListener("click", function () { var i = Number(b.dataset.s); filled[i] = null; marks[i] = ""; active = i; paint(); focusFirst("#parts button:not(.used)"); });
+  });
+  partsEl.querySelectorAll("button").forEach(function (b) {
+   b.addEventListener("click", function () {
+    if (active < 0) return;
+    filled[active] = b.dataset.p; marks[active] = "";
+    active = filled.indexOf(null); paint();
+    if (active >= 0) focusFirst("#parts button:not(.used)"); else document.getElementById("check").focus();
+   });
+  });
+ }
+ document.getElementById("check").addEventListener("click", function () {
+  var wrong = [];
+  S.slots.forEach(function (s, i) { if (filled[i] === s.part) marks[i] = "right"; else { marks[i] = "wrong"; wrong.push(i); } });
+  if (!wrong.length) {
+   point(); done = true; active = -1; paint();
+   why.className = "why good"; why.innerHTML = '<b class="g">Right.</b> ' + S.good;
+   document.getElementById("after").innerHTML = nextButton(); wire();
+  } else {
+   state.tried = true; paint();
+   why.className = "why bad"; why.innerHTML = '<b class="b">Not yet.</b> ' + S.bad + wrong.map(function (i) { return "<b>" + esc(S.slots[i].lab) + "</b>. " + S.slots[i].hint; }).join(" ") + " Click a red slot to empty it and choose again.";
+  }
+ });
+ paint(); focusFirst("#parts button");
+}
+
+function drawEnd() {
+ var total = 0, max = 0;
+ var rows = LEVELS.map(function (L, i) { total += state.score[i]; max += L.steps.length; return "<tr><td>" + (i + 1) + " " + esc(L.title) + "</td><td>" + state.score[i] + " of " + L.steps.length + "</td></tr>"; }).join("");
+ stage.innerHTML = "<h2>You ran the whole loop</h2>" +
+  '<p id="total">Right at the first try: <b>' + total + " of " + max + "</b> questions.</p>" +
+  "<table><tr><th>Level</th><th>Right at the first try</th></tr>" + rows + "</table>" +
+  "<p>What you now know: an agent is a program that sends a list of messages to a model, runs the tool the model asks for, puts the result back into the list, and repeats until the model answers without a tool call. A few rules keep it safe.</p>" +
+  "<h2>Now write it yourself</h2><p>Type the four files out, in this order, and run each one. Typing is slower than copying, and that is the point.</p>" +
+  '<ol class="next">' +
+  '<li><a href="' + CODE_BASE + '01_first_call.py">01_first_call.py</a>: one request, one answer (level 1)</li>' +
+  '<li><a href="' + CODE_BASE + '02_conversation.py">02_conversation.py</a>: the list is the memory (level 2)</li>' +
+  '<li><a href="' + CODE_BASE + '03_one_tool.py">03_one_tool.py</a>: one tool, run by hand (level 3)</li>' +
+  '<li><a href="' + CODE_BASE + 'clara_minima.py">clara_minima.py</a>: the loop, three tools, four safety rules (levels 4 to 6)</li>' +
+  "</ol>" +
+  '<p class="muted">Everything a tool reads is sent to the model server. Start <code>clara_minima.py</code> only in a folder without private data.</p>' +
+  '<div class="row"><button class="go" id="again">Play again</button> <a href="' + FILM_PAGE + '">Back to the film</a></div>';
+ document.getElementById("again").addEventListener("click", function () {
+  state.level = -1; state.step = 0; state.tried = false; state.score = LEVELS.map(function () { return 0; }); window.GAME.state = state; draw();
+ });
+ focusFirst("#again");
+}
+
+function draw() {
+ drawDots();
+ if (state.level < 0) return drawStart();
+ if (state.level >= LEVELS.length) return drawEnd();
+ var S = LEVELS[state.level].steps[state.step];
+ if (S.type === "build") drawBuild(S); else if (S.type === "multi") drawMulti(S); else drawChoice(S);
+ window.scrollTo(0, 0);
+}
+draw();
+</script>
+</body></html>
